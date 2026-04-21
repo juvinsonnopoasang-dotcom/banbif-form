@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Gestión de Captación BanBif</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    font-family: Arial;
+    margin: 0;
+    background: #eef3f8;
+}
+
+header {
+    background: linear-gradient(90deg, #002A5C, #00A3E0);
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+.container {
+    max-width: 500px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0px 4px 10px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+}
+
+h2 { color: #002A5C; }
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+}
+
+.btn {
+    background: #F37021;
+    color: white;
+    padding: 14px;
+    border: none;
+    width: 100%;
+    margin-top: 10px;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-secondary {
+    background: #f1f3f6;
+    color: #002A5C;
+    border: none;
+    padding: 12px;
+    border-radius: 10px;
+    width: 100%;
+    margin-top: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background: #e0e6ed;
+}
+
+.acciones { margin-top:15px; }
+
+.hidden { display:none; }
+
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #002A5C;
+    color: white;
+    padding: 12px 16px;
+    border-radius: 8px;
+    opacity: 0;
+    transition: 0.3s;
+}
+.toast.show { opacity:1; }
+/* ===== AMPLIAR SOLO LA SECCIÓN DE REGISTROS ===== */
+#step5 {
+    max-width: 95%;   /* antes era 500px como el resto */
+}
+
+/* ===== HACER LA TABLA MÁS ANCHA ===== */
+#step5 table {
+    width: 100%;
+    min-width: 1200px; /* evita que se comprima */
+}
+
+/* ===== MEJORAR VISUAL ===== */
+#step5 th, #step5 td {
+    padding: 8px;
+    text-align: center;
+}
+/* 👉 CUANDO ESTÉ EN REGISTROS, EL CONTENEDOR SE EXPANDE */
+.container.full {
+    max-width: 95%;
+}
+
+/* CONTENEDOR CON SCROLL VERTICAL */
+.tabla-container {
+    width: 100%;
+    max-height: 400px; /* 🔥 controla altura (aprox 15 filas) */
+    overflow-y: auto;
+    overflow-x: auto;
+    border-radius: 10px;
+}
+/* ===== ESTILO PROFESIONAL TABLA ===== */
+
+#step5 table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: white;
+}
+
+/* ENCABEZADO FIJO */
+#step5 thead th {
+    position: sticky;
+    top: 0;
+    background: #002A5C;
+    color: white;
+    z-index: 2;
+}
+
+/* CELDAS */
+#step5 th, #step5 td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    text-align: center;
+}
+
+/* FILAS INTERCALADAS */
+#step5 tbody tr:nth-child(even) {
+    background-color: #f7f9fc;
+}
+
+/* HOVER EFECTO */
+#step5 tbody tr:hover {
+    background-color: #e6f0ff;
+    transition: 0.2s;
+}
+/* ===== MODAL PROFESIONAL ===== */
+.modal {
+    display: none; /* 🔥 AQUÍ ESTÁ LA CLAVE */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    width: 320px;
+    text-align: center;
+    box-shadow: 0px 6px 20px rgba(0,0,0,0.2);
+}
+
+.modal-content h3 {
+    color: #002A5C;
+    margin-bottom: 10px;
+}
+
+.modal-content p {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.modal-actions button {
+    flex: 1;
+}
+
+/* ===== FILTRO PROFESIONAL ===== */
+.filtro-barra {
+    display: flex;
+    gap: 15px;
+    align-items: end;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+.filtro-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.filtro-item label {
+    font-size: 12px;
+    color: #555;
+    margin-bottom: 5px;
+}
+
+.filtro-item select {
+    width: 200px; /* 🔥 tamaño controlado */
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+/* ===== FILTRO MULTI TIPO POWER BI ===== */
+
+.filtro-multi {
+    position: relative;
+    width: 260px; /* 🔥 antes 250px */
+}
+
+.filtro-box {
+    background: white;
+    border: 1px solid #ccc;
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+}
+
+.dropdown {
+    position: absolute;
+    top: 45px;
+    width: 100%;
+    min-width: 260px; /* 🔥 AGREGA ESTA LÍNEA */
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    max-height: 250px;
+    overflow-y: auto;
+    z-index: 10;
+    padding: 12px;
+}
+
+.dropdown input[type="text"] {
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 6px;
+}
+
+.opcion {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px;
+    cursor: pointer;
+}
+
+.opcion input {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+}
+
+.opcion span {
+    flex: 1;
+    text-align: left;
+}
+
+.opcion input {
+    margin: 0;
+}
+
+.opcion label {
+    flex: 1;
+    cursor: pointer;
+}
+/* IGUALAR FUENTE DEL FILTRO */
+.filtro-box,
+.dropdown,
+.dropdown input,
+.opcion span {
+    font-size: 14px;
+    font-family: Arial;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Gestión de Captación de Clientes</h1>
+<p>Banco BanBif | Recaudos S.A.C</p>
+</header>
+
+<div class="container">
+<!-- SECCIÓN 1: Datos del Promotor -->
+<div id="step1" class="card">
+<h2>Datos del Promotor</h2>
+
+<input id="dniPromotor" placeholder="Documento del promotor" oninput="validarDni()">
+<input id="promotor" placeholder="Nombre completo del promotor" readonly>
+<select id="sede">
+<option disabled selected>Sede del promotor</option>
+<option>Plaza Norte</option>
+<option>SJL</option>
+<option>Minka</option>
+<option>Productores</option>
+<option>San Isidro</option>
+</select>
+
+<div class="acciones">
+    <button class="btn" onclick="validarPromotor()">Continuar</button>
+    <button class="btn-secondary" onclick="verRegistros()">Ver registros</button>
+    <button class="btn-secondary" onclick="irPaso(6)">📊 Gráfica de Avance</button>
+</div>
+
+<p id="errorDni" style="color: red; display: none;">El documento no es válido.</p>
+
+</div>
+
+<!-- SECCIÓN 2: Consentimiento -->
+<div id="step2" class="card hidden">
+<h2>Consentimiento</h2>
+
+<select id="consentimiento">
+<option value="" disabled selected>¿Autoriza el uso de sus datos?</option>
+<option value="Si">Sí</option>
+<option value="No">No</option>
+</select>
+
+<div class="acciones">
+    <button class="btn" onclick="validarConsentimiento()">Siguiente</button>
+    <button class="btn-secondary" onclick="irPaso(1)">Atrás</button>
+</div>
+</div>
+
+<!-- SECCIÓN RECHAZO -->
+<div id="stepRechazo" class="card hidden">
+<h2>Motivo de rechazo</h2>
+
+<select id="motivoRechazo">
+<option value="" disabled selected>Motivo del rechazo</option>
+<option value="No interesado">No interesado</option>
+<option value="Ya cuenta con producto">Ya cuenta con producto</option>
+<option value="Desconfianza">Desconfianza</option>
+<option value="Falta de tiempo">Falta de tiempo</option>
+<option value="Otros">Otros</option>
+</select>
+
+<textarea id="comentarioRechazo" placeholder="¿Qué comentó el cliente?"></textarea>
+
+<div class="acciones">
+    <button class="btn" onclick="registrarRechazo()">Registrar</button>
+    <button class="btn-secondary" onclick="irPaso(2)">Atrás</button>
+</div>
+</div>
+
+<!-- SECCIÓN 3: Datos del Cliente -->
+<div id="step3" class="card hidden">
+<h2>Datos del Cliente</h2>
+
+<input id="cliente" placeholder="Nombre completo del cliente">
+<input id="dniCliente" placeholder="Documento del cliente">
+<input id="telefono" placeholder="Teléfono celular">
+
+<div class="acciones">
+    <button class="btn" onclick="validarCliente()">Siguiente</button>
+    <button class="btn-secondary" onclick="irPaso(2)">Atrás</button>
+</div>
+</div>
+
+<!-- SECCIÓN 4: Final y Validación de Campaña -->
+<div id="step4" class="card hidden">
+<h2>Finalización y Validación de Campaña</h2>
+
+<select id="campaniaPLD">
+<option value="" disabled selected>¿Cuenta con campaña PLD?</option>
+<option value="Si">Sí</option>
+<option value="No">No</option>
+</select>
+
+<select id="resultadoCampania">
+<option value="" disabled selected>Resultado de campaña PLD</option>
+<option>ACEPTO EL PRODUCTO</option>
+<option>SEGUIMIENTO DE VENTA</option>
+<option>NO TIENE TRABAJO</option>
+<option>NO TIENE NEGOCIO VIGENTE</option>
+<option>NO DESEA POR TASA</option>
+<option>NO DESEA POR MONTO</option>
+<option>NO DESEA POR CUOTA</option>
+<option>NO DESEA POR PLAZO</option>
+<option>INTERESADO EN OTRO PRODUCTO</option>
+<option>ESTA PAGANDO A OTRAS ENTIDADES</option>
+<option>LO SOLICITARA MAS ADELANTE</option>
+<option>NO LO NECESITA</option>
+<option>DESEA CANCELAR PRESTAMO ACTUAL</option>
+<option>NO TIENE CAMPAÑA</option>
+</select>
+
+<select id="migrarTC">
+<option value="" disabled selected>¿Desea migrar su TC?</option>
+<option value="Si">Sí</option>
+<option value="No">No</option>
+</select>
+
+<textarea id="observaciones" placeholder="Observaciones"></textarea>
+
+<div class="acciones">
+    <button class="btn" onclick="finalizar()">Registrar</button>
+    <button class="btn-secondary" onclick="irPaso(3)">Atrás</button>
+</div>
+</div>
+
+<!-- SECCIÓN 5: VER REGISTROS -->
+<div id="step5" class="card hidden">
+<h2>Registros del Promotor</h2>
+
+<div class="filtro-barra">
+    <div class="filtro-item">
+        <label>Filtrar fecha de descarga</label>
+        <div class="filtro-multi">
+    <div class="filtro-box" onclick="toggleFiltro()">
+        <span id="textoFiltro">Seleccionar fechas</span>
+        <span>▼</span>
+    </div>
+
+    <div id="dropdownFiltro" class="dropdown hidden">
+        <input type="text" placeholder="Buscar fecha..." onkeyup="filtrarOpciones(this.value)">
+        
+        <div class="opcion">
+            <input type="checkbox" value="TODAS" onchange="seleccionarTodas(this)">
+            <label>Todas</label>
+        </div>
+
+        <div id="listaFechas"></div>
+    </div>
+</div>
+    </div>
+
+    </div>
+
+<div class="tabla-container">
+<table border="1" style="width:100%; border-collapse: collapse; font-size:12px;">
+<thead style="background:#002A5C; color:white;">
+<tr>
+<th>Campana</th>
+<th>Dni</th>
+<th>Numero_Telefono</th>
+<th>Agente</th>
+<th>ConsentimientoDatos</th>
+<th>Orden_Bif</th>
+<th>CampañaPLD</th>
+<th>MigraciónTC</th>
+<th>Fecha</th>
+<th>Hora</th>
+<th>Agencia</th>
+</tr>
+</thead>
+<tbody id="tablaRegistros"></tbody>
+</table>
+</div>
+
+<div class="acciones">
+    <button class="btn-secondary" onclick="irPaso(1)">Volver</button>
+    <button class="btn" onclick="descargarTodos()">Descargar Reporte</button>
+    <button class="btn-secondary" onclick="limpiarRegistros()">Limpiar Registros</button>
+</div>
+</div>
+<div id="step6" class="card hidden">
+<h2>Gráfica de Avance</h2>
+<div class="filtro-barra">
+    <div class="filtro-item">
+        <label>Filtrar por fecha</label>
+        <select id="filtroFechaGrafica" onchange="mostrarGrafica()"></select>
+    </div>
+
+    </div>
+<canvas id="graficoAvance" height="120"></canvas>
+
+<div class="acciones">
+    <button class="btn-secondary" onclick="irPaso(1)">Volver</button>
+</div>
+</div>
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+<!-- MODAL CONFIRMACIÓN -->
+<div id="modalConfirm" class="modal">
+    <div class="modal-content">
+        <h3>Confirmación</h3>
+        <p>¿Seguro que deseas eliminar todos los registros?</p>
+
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="cerrarModal()">Cancelar</button>
+            <button class="btn" onclick="confirmarEliminacion()">Sí, eliminar</button>
+        </div>
+    </div>
+</div>
+</div>
+
+<script>
+let horaInicioGlobal = "";
+// =========================
+// DATOS PROMOTORES
+// =========================
+const promotores = [
+    { dni: "004107046", nombre: "Nathalia Stephania Rivera Pérez", sede: "Minka (Callao)" },
+    { dni: "78182931", nombre: "Milagros Del Carmen Liñan Estrada", sede: "San Isidro" },
+    { dni: "76599164", nombre: "Sayra Mirelly Mora Quevedo", sede: "Plaza Norte" },
+    { dni: "75861847", nombre: "Luz Mariela Guizado Lara", sede: "Productores (Santa Anita)" },
+    { dni: "41704065", nombre: "Hilda Fernandez Roman", sede: "San Juan de Lurigancho" }
+];
+
+// =========================
+// PESOS PLD (ORDEN_BIF)
+// =========================
+const pesosPLD = {
+    "ACEPTO EL PRODUCTO": 1,
+    "SEGUIMIENTO DE VENTA": 2,
+    "NO TIENE TRABAJO": 17,
+    "NO TIENE NEGOCIO VIGENTE": 19,
+    "NO DESEA POR TASA": 20,
+    "NO DESEA POR MONTO": 22,
+    "NO DESEA POR CUOTA": 23,
+    "NO DESEA POR PLAZO": 24,
+    "INTERESADO EN OTRO PRODUCTO": 26,
+    "ESTA PAGANDO A OTRAS ENTIDADES": 27,
+    "LO SOLICITARA MAS ADELANTE": 33,
+    "NO LO NECESITA": 34,
+    "DESEA CANCELAR PRESTAMO ACTUAL": 35,
+    "NO TIENE CAMPAÑA": 62
+};
+
+// =========================
+// VALIDAR DNI PROMOTOR
+// =========================
+function validarDni() {
+    const dni = document.getElementById("dniPromotor").value.trim();
+    const promotor = promotores.find(p => p.dni === dni);
+
+    if (promotor) {
+        document.getElementById("promotor").value = promotor.nombre;
+        document.getElementById("errorDni").style.display = "none";
+    } else {
+        document.getElementById("promotor").value = "";
+        document.getElementById("errorDni").style.display = "block";
+    }
+}
+
+// =========================
+// TOAST
+// =========================
+function showMsg(msg) {
+    let t = document.getElementById("toast");
+    t.innerText = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+// =========================
+// CAMBIAR PASO
+// =========================
+function irPaso(n) {
+    document.querySelectorAll(".card").forEach(x => x.classList.add("hidden"));
+    document.getElementById("step" + n).classList.remove("hidden");
+
+    // 👉 CONTROL DEL ANCHO DEL CONTENEDOR
+    const container = document.querySelector(".container");
+
+    if (n === 5) {
+        container.classList.add("full"); // se expande
+    } else {
+        container.classList.remove("full"); // vuelve a normal
+    }
+
+    if (n === 2) document.getElementById("consentimiento").value = "";
+
+    if (n === 3) {
+        document.getElementById("cliente").value = "";
+        document.getElementById("dniCliente").value = "";
+        document.getElementById("telefono").value = "";
+    }
+
+    if (n === 4) {
+        document.getElementById("campaniaPLD").value = "";
+        document.getElementById("resultadoCampania").value = "";
+        document.getElementById("migrarTC").value = "";
+        document.getElementById("observaciones").value = "";
+    }
+if (n === 6) {
+    cargarFechasGrafica();
+    setTimeout(() => mostrarGrafica(), 100);
+}
+}
+
+// =========================
+// VALIDAR PROMOTOR
+// =========================
+function validarPromotor() {
+
+    const dniPromotor = document.getElementById("dniPromotor").value.trim();
+    const sede = document.getElementById("sede").value;
+
+    const promotorObj = promotores.find(p => p.dni === dniPromotor);
+
+    if (!promotorObj) {
+        showMsg("DNI de promotor no válido");
+        return;
+    }
+
+    if (!sede) {
+        showMsg("Seleccione sede");
+        return;
+    }
+localStorage.setItem("promotor", JSON.stringify({
+    promotor: promotorObj.nombre,
+    dniPromotor,
+    sede
+}));
+       irPaso(2);
+}
+
+// =========================
+// VALIDAR CONSENTIMIENTO
+// =========================
+function validarConsentimiento() {
+    const consentimiento = document.getElementById("consentimiento").value;
+
+    if (!consentimiento) {
+        showMsg("Seleccione consentimiento");
+        return;
+    }
+
+    // 🔥 GUARDAR HORA INICIO
+    horaInicioGlobal = new Date().toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+    });
+
+    // 🔥 SI NO ACEPTA → IR A RECHAZO
+    if (consentimiento === "No") {
+        irPasoRechazo();
+        return;
+    }
+
+    // SI ACEPTA → FLUJO NORMAL
+    irPaso(3);
+}
+
+function irPasoRechazo() {
+    document.querySelectorAll(".card").forEach(x => x.classList.add("hidden"));
+    document.getElementById("stepRechazo").classList.remove("hidden");
+}
+function registrarRechazo() {
+
+    const motivo = document.getElementById("motivoRechazo").value;
+    const comentario = document.getElementById("comentarioRechazo").value;
+
+    // Validación principal
+    if (!motivo) {
+        showMsg("Seleccione motivo de rechazo");
+        return;
+    }
+
+    // Validación adicional (PRO)
+    if (motivo === "Otros" && !comentario.trim()) {
+        showMsg("Debe ingresar un comentario para 'Otros'");
+        return;
+    }
+
+    const now = new Date();
+
+    const meses = [
+        "Enero","Febrero","Marzo","Abril","Mayo","Junio",
+        "Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"
+    ];
+
+    const campaña = `${meses[now.getMonth()]} ${now.getFullYear()}`;
+    const fecha = now.toLocaleDateString("es-PE");
+
+    const horaFin = new Date().toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+    });
+
+    const tap = calcularTAP(horaInicioGlobal, horaFin);
+
+let registro = {
+    campaña,
+    dni: "",
+    telefono: "",
+    agente: document.getElementById("dniPromotor").value,
+    consentimiento: "No",
+    ordenBif: 0,
+    resultadoPLD: "",
+    migracionTC: "",
+    fecha,
+    hora: horaInicioGlobal,
+    horaFin,
+    agencia: document.getElementById("sede").value,
+
+    nombreCliente: "",
+    nombrePromotor: document.getElementById("promotor").value,
+    observacion: comentario || motivo,
+
+    agrupacion: "NO CONTACTO",
+    resultadoFinal: "RECHAZADO",
+    contacto: "No",
+    tap
+};
+
+    let data = JSON.parse(localStorage.getItem("registros")) || [];
+    data.push(registro);
+    localStorage.setItem("registros", JSON.stringify(data));
+
+    showMsg("Rechazo registrado correctamente");
+
+    // 🔥 AQUÍ ESTÁ LA CLAVE (RESET)
+    document.getElementById("motivoRechazo").selectedIndex = 0;
+    document.getElementById("comentarioRechazo").value = "";
+
+    // 🔥 OPCIONAL (más robusto)
+    // document.getElementById("motivoRechazo").value = "";
+    
+    irPaso(1);
+}
+
+// =========================
+// VALIDAR CLIENTE
+// =========================
+function validarCliente() {
+    const cliente = document.getElementById("cliente").value.trim();
+    const dni = document.getElementById("dniCliente").value.trim();
+    const tel = document.getElementById("telefono").value.trim();
+
+    // Validación básica
+    if (!cliente || !dni || !tel) {
+        showMsg("Complete datos del cliente");
+        return;
+    }
+
+    // 🔥 VALIDACIÓN TELÉFONO
+    const regexTelefono = /^9\d{8}$/;
+
+    if (!regexTelefono.test(tel)) {
+        showMsg("El teléfono debe iniciar con 9 y tener 9 dígitos");
+        return;
+    }
+
+    // Si todo está correcto
+    irPaso(4);
+}
+
+// =========================
+// MAPEO AGRUPACIÓN / RESULTADO
+// =========================
+function obtenerClasificacion(resultado) {
+
+    const mapa = {
+        "ACEPTO EL PRODUCTO": { agrupacion: "CONTACTO EFECTIVO", resultado: "ACEPTO EL PRODUCTO" },
+        "SEGUIMIENTO DE VENTA": { agrupacion: "CONTACTO EFECTIVO", resultado: "AGENDADO" },
+
+        "NO TIENE TRABAJO": { agrupacion: "CONTACTO NO EFECTIVO", resultado: "NEGATIVO" },
+        "NO TIENE NEGOCIO VIGENTE": { agrupacion: "CONTACTO NO EFECTIVO", resultado: "NEGATIVO" },
+
+        "NO DESEA POR TASA": { agrupacion: "CONTACTO NO EFECTIVO", resultado: "NO DESEA CREDITO" },
+        "NO DESEA POR MONTO": { agrupacion: "CONTACTO NO EFECTIVO", resultado: "NO DESEA CREDITO" },
+        "NO DESEA POR CUOTA": { agrupacion: "CONTACTO NO EFECTIVO", resultado: "NO DESEA CREDITO" },
+        "NO DESEA POR PLAZO": { agrupacion: "CONTACTO NO EFECTIVO", resultado: "NO DESEA CREDITO" },
+
+        "INTERESADO EN OTRO PRODUCTO": { agrupacion: "CONTACTO NO EFECTIVO", resultado: "NO DESEA CREDITO" },
+        "ESTA PAGANDO A OTRAS ENTIDADES": { agrupacion: "CONTACTO NO EFECTIVO", resultado: "NO DESEA CREDITO" },
+        "LO SOLICITARA MAS ADELANTE": { agrupacion: "CONTACTO NO EFECTIVO", resultado: "NO DESEA CREDITO" },
+        "NO LO NECESITA": { agrupacion: "CONTACTO NO EFECTIVO", resultado: "NO DESEA CREDITO" },
+        "DESEA CANCELAR PRESTAMO ACTUAL": { agrupacion: "CONTACTO NO EFECTIVO", resultado: "NO DESEA CREDITO" },
+
+        "NO TIENE CAMPAÑA": { agrupacion: "CONTACTO NO EFECTIVO", resultado: "NEGATIVO" }
+    };
+
+    return mapa[resultado] || { agrupacion: "", resultado: "" };
+}
+
+// =========================
+// CALCULAR TAP
+// =========================
+function calcularTAP(horaInicio, horaFin) {
+
+    const [h1, m1, s1] = horaInicio.split(":").map(Number);
+    const [h2, m2, s2] = horaFin.split(":").map(Number);
+
+    let inicio = new Date(0,0,0,h1,m1,s1);
+    let fin = new Date(0,0,0,h2,m2,s2);
+
+    let diff = (fin - inicio) / 1000;
+
+    let horas = String(Math.floor(diff / 3600)).padStart(2,'0');
+    let minutos = String(Math.floor((diff % 3600)/60)).padStart(2,'0');
+    let segundos = String(diff % 60).padStart(2,'0');
+
+    return `${horas}:${minutos}:${segundos}`;
+}
+// =========================
+// FINALIZAR (GUARDAR)
+// =========================
+function finalizar() {
+
+    const campaniaPLD = document.getElementById("campaniaPLD").value;
+    const resultado = document.getElementById("resultadoCampania").value;
+    const migrar = document.getElementById("migrarTC").value;
+    const obs = document.getElementById("observaciones").value;
+
+    if (!campaniaPLD || !resultado || !migrar || !obs) {
+        showMsg("Complete toda la campaña");
+        return;
+    }
+
+    const now = new Date();
+
+    const meses = [
+        "Enero","Febrero","Marzo","Abril","Mayo","Junio",
+        "Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"
+    ];
+
+    const campaña = `${meses[now.getMonth()]} ${now.getFullYear()}`;
+    const fecha = now.toLocaleDateString("es-PE");
+
+    const ordenBif = pesosPLD[resultado] || "";
+
+    const clasificacion = obtenerClasificacion(resultado);
+// 🔥 USAR LA HORA CAPTURADA EN CONSENTIMIENTO
+const horaInicio = horaInicioGlobal;
+
+// 🔥 HORA FIN = MOMENTO DE REGISTRO
+const horaFin = new Date().toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false
+});
+
+const tap = calcularTAP(horaInicio, horaFin);
+
+let registro = {
+    campaña,
+    dni: document.getElementById("dniCliente").value,
+    telefono: document.getElementById("telefono").value,
+    agente: document.getElementById("dniPromotor").value,
+    consentimiento: document.getElementById("consentimiento").value,
+    ordenBif,
+    resultadoPLD: resultado,
+    migracionTC: migrar,
+    fecha,
+    hora: horaInicio,
+    horaFin,
+    agencia: document.getElementById("sede").value,
+
+    // 🔥 NUEVOS CAMPOS
+    nombreCliente: document.getElementById("cliente").value,
+    nombrePromotor: document.getElementById("promotor").value,
+    observacion: obs,
+    agrupacion: clasificacion.agrupacion,
+    resultadoFinal: clasificacion.resultado,
+    contacto: document.getElementById("consentimiento").value === "Si" ? "Si" : "No",
+    tap
+};
+
+    let data = JSON.parse(localStorage.getItem("registros")) || [];
+    data.push(registro);
+    localStorage.setItem("registros", JSON.stringify(data));
+
+    showMsg("Registro guardado correctamente");
+
+    irPaso(1);
+}
+
+function verRegistros() {
+
+    let data = JSON.parse(localStorage.getItem("registros")) || [];
+
+    let tabla = document.getElementById("tablaRegistros");
+    tabla.innerHTML = "";
+
+    if (data.length === 0) {
+        tabla.innerHTML = `<tr><td colspan="11">No hay registros</td></tr>`;
+    } else {
+        data.forEach(r => {
+            tabla.innerHTML += `
+                <tr>
+                    <td>${r.campaña}</td>
+                    <td>${r.dni}</td>
+                    <td>${r.telefono}</td>
+                    <td>${r.agente}</td>
+                    <td>${r.consentimiento}</td>
+                    <td>${r.ordenBif}</td>
+                    <td>${r.resultadoPLD}</td>
+                    <td>${r.migracionTC}</td>
+                    <td>${r.fecha}</td>
+                    <td>${r.hora}</td>
+                    <td>${r.agencia}</td>
+                </tr>
+            `;
+        });
+    }
+
+    cargarFechas();
+irPaso(5);
+}
+function cargarFechas() {
+    let data = JSON.parse(localStorage.getItem("registros")) || [];
+
+    let contenedor = document.getElementById("listaFechas");
+    contenedor.innerHTML = "";
+
+    let fechasUnicas = [...new Set(data.map(r => r.fecha))];
+
+    fechasUnicas.forEach(f => {
+        let div = document.createElement("div");
+        div.className = "opcion";
+
+        div.innerHTML = `
+    <input type="checkbox" value="${f}" onchange="actualizarTextoFiltro()">
+    <span>${f}</span>
+`;
+
+        contenedor.appendChild(div);
+    });
+}
+function descargarTodos() {
+
+    let data = JSON.parse(localStorage.getItem("registros")) || [];
+
+let fechasSeleccionadas = Array.from(
+    document.querySelectorAll("#listaFechas input:checked")
+).map(c => c.value);
+
+if (fechasSeleccionadas.length > 0) {
+    data = data.filter(r => fechasSeleccionadas.includes(r.fecha));
+}
+
+    if (data.length === 0) {
+        showMsg("No hay registros para descargar");
+        return;
+    }
+
+    const header = [
+    "Campana",
+    "Dni",
+    "Numero_Telefono",
+    "Agente",
+    "ConsentimientoDatos",
+    "Orden_Bif",
+    "Agrupación",
+    "Resultado",
+    "CampañaPLD",
+    "MigraciónTC",
+    "Fecha",
+    "Hora",
+    "Agencia",
+    "Nombre_Cliente",
+    "Nombre_Promotor",
+    "Observación",
+    "Contacto",
+    "Hora_Fin",
+    "Tap"
+].join("\t");
+
+    let filas = data.map(r => [
+    r.campaña,
+    r.dni,
+    r.telefono,
+    r.agente,
+    r.consentimiento,
+    r.ordenBif,
+    r.agrupacion,
+    r.resultadoFinal,
+    r.resultadoPLD,
+    r.migracionTC,
+    r.fecha,
+    r.hora,
+    r.agencia,
+    r.nombreCliente,
+    r.nombrePromotor,
+    r.observacion,
+    r.contacto,
+    r.horaFin,
+    r.tap
+].join("\t")).join("\n");
+
+    const contenido = "\uFEFF" + header + "\n" + filas;
+
+    const blob = new Blob([contenido], {
+        type: "application/vnd.ms-excel;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Reporte_Completo_BanBif.xls";
+    a.click();
+
+    URL.revokeObjectURL(url);
+
+    showMsg("Reporte descargado correctamente");
+}
+function limpiarRegistros() {
+    document.getElementById("modalConfirm").classList.add("show");
+}
+function cerrarModal() {
+    document.getElementById("modalConfirm").classList.remove("show");
+}
+
+function confirmarEliminacion() {
+    localStorage.removeItem("registros");
+
+    document.getElementById("tablaRegistros").innerHTML = `
+        <tr><td colspan="11">No hay registros</td></tr>
+    `;
+
+    cerrarModal();
+    showMsg("Registros eliminados correctamente");
+}
+function cargarFechasGrafica() {
+    let data = JSON.parse(localStorage.getItem("registros")) || [];
+
+    let select = document.getElementById("filtroFechaGrafica");
+    select.innerHTML = '<option value="">Todas</option>';
+
+    let fechasUnicas = [...new Set(data.map(r => r.fecha))];
+
+    fechasUnicas.forEach(f => {
+        let option = document.createElement("option");
+        option.value = f;
+        option.textContent = f;
+        select.appendChild(option);
+    });
+}
+function toggleFiltro() {
+    document.getElementById("dropdownFiltro").classList.toggle("hidden");
+}
+
+function seleccionarTodas(check) {
+    let checks = document.querySelectorAll("#listaFechas input[type='checkbox']");
+    checks.forEach(c => c.checked = check.checked);
+    actualizarTextoFiltro();
+}
+
+function actualizarTextoFiltro() {
+    let seleccionadas = Array.from(document.querySelectorAll("#listaFechas input:checked"))
+        .map(c => c.value);
+
+    let texto = document.getElementById("textoFiltro");
+
+    if (seleccionadas.length === 0) {
+        texto.innerText = "Seleccionar fechas";
+    } else if (seleccionadas.length === 1) {
+        texto.innerText = seleccionadas[0];
+    } else {
+        texto.innerText = seleccionadas.length + " fechas seleccionadas";
+    }
+}
+
+function filtrarOpciones(valor) {
+    let opciones = document.querySelectorAll("#listaFechas .opcion");
+
+    opciones.forEach(op => {
+        let texto = op.innerText.toLowerCase();
+        op.style.display = texto.includes(valor.toLowerCase()) ? "flex" : "none";
+    });
+}
+function mostrarGrafica() {
+
+    let data = JSON.parse(localStorage.getItem("registros")) || [];
+
+    let fechaSeleccionada = document.getElementById("filtroFechaGrafica")?.value;
+
+    if (fechaSeleccionada) {
+        data = data.filter(r => r.fecha === fechaSeleccionada);
+    }
+
+   if (!document.getElementById("filtroFechaGrafica").hasChildNodes()) {
+    cargarFechasGrafica();
+}
+
+    if (data.length === 0) {
+        showMsg("No hay datos para graficar");
+        return;
+    }
+
+    let conteo = { "Si": 0, "No": 0 };
+
+    data.forEach(r => {
+        if (r.consentimiento === "Si") conteo["Si"]++;
+        if (r.consentimiento === "No") conteo["No"]++;
+    });
+
+    let total = conteo["Si"] + conteo["No"];
+
+    let labels = ["Sí", "No", "Total"];
+let totalGeneral = conteo["Si"] + conteo["No"];
+
+        setTimeout(() => {
+
+        const ctx = document.getElementById('graficoAvance').getContext('2d');
+
+        if (window.miGrafico) {
+            window.miGrafico.destroy();
+        }
+
+        window.miGrafico = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+{
+    label: 'Sí',
+    data: [conteo["Si"], null, null],
+    borderRadius: 10,
+    barThickness: 40
+},
+{
+    label: 'No',
+    data: [null, conteo["No"], null],
+    borderRadius: 10,
+    barThickness: 40
+},
+{
+    label: 'Total',
+    data: [null, null, totalGeneral],
+    borderRadius: 10,
+    barThickness: 40
+}
+]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    title: {
+                        display: true,
+                        text: 'Avance de Contactabilidad',
+                        font: {
+                            size: 18,
+                            weight: 'bold'
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#002A5C',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        callbacks: {
+                            label: function(context) {
+                                let value = context.raw;
+                                let porcentaje = total ? ((value / total) * 100).toFixed(2) : 0;
+                                return `${value} registros (${porcentaje}%)`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        grid: {
+                            display: false
+                        }
+                    },
+                    y: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                animation: {
+                    duration: 1000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+
+    }, 200);
+}
+document.addEventListener("click", function(e) {
+    let filtro = document.querySelector(".filtro-multi");
+
+    if (filtro && !filtro.contains(e.target)) {
+        document.getElementById("dropdownFiltro").classList.add("hidden");
+    }
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</body>
+</html>
